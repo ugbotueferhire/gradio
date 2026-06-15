@@ -11,6 +11,7 @@
 		offset_from_top = 0,
 		from_top = false,
 		listbox_id = undefined,
+		multiselectable = false,
 		onchange,
 		onload
 	}: {
@@ -24,6 +25,7 @@
 		offset_from_top?: number;
 		from_top?: boolean;
 		listbox_id?: string;
+		multiselectable?: boolean;
 		onchange?: (index: any) => void;
 		onload?: () => void;
 	} = $props();
@@ -123,6 +125,7 @@
 		bind:this={listElement}
 		id={listbox_id}
 		role="listbox"
+		aria-multiselectable={multiselectable ? true : undefined}
 	>
 		{#each filtered_indices as index}
 			<li

@@ -8,6 +8,8 @@
 	import type { DropdownEvents, DropdownProps, Item } from "../types.ts";
 
 	const props = $props();
+	const uid = $props.id();
+	const listbox_id = `${uid}-options`;
 
 	const gradio: Gradio<DropdownEvents, DropdownProps> = props.gradio;
 
@@ -242,6 +244,14 @@
 			{/each}
 			<div class="secondary-wrap">
 				<input
+					role="combobox"
+					aria-controls={listbox_id}
+					aria-expanded={show_options}
+					aria-label={label}
+					aria-autocomplete={gradio.props.filterable ? "list" : undefined}
+					aria-activedescendant={show_options && active_index !== null
+						? `${listbox_id}-option-${active_index}`
+						: undefined}
 					class="border-none"
 					class:subdued={(!choices_names.includes(input_text) &&
 						!gradio.props.allow_custom_value) ||
@@ -290,6 +300,8 @@
 			{disabled}
 			{selected_indices}
 			{active_index}
+			{listbox_id}
+			multiselectable={true}
 			remember_scroll={true}
 			onchange={handle_option_selected}
 		/>

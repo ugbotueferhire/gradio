@@ -233,10 +233,14 @@
 		<div class="wrap-inner" class:show_options>
 			<div class="secondary-wrap">
 				<input
-					role="listbox"
+					role="combobox"
 					aria-controls={listbox_id}
 					aria-expanded={show_options}
 					aria-label={label}
+					aria-autocomplete={filterable ? "list" : undefined}
+					aria-activedescendant={show_options && active_index !== null
+						? `${listbox_id}-option-${active_index}`
+						: undefined}
 					class="border-none"
 					class:subdued={!choices_names.includes(input_text) &&
 						!allow_custom_value}

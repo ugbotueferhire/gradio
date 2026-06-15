@@ -758,28 +758,112 @@ describe("Single-select: get_data / set_data", () => {
 describe("Single-select: Accessibility", () => {
 	afterEach(() => cleanup());
 
-	test("input exposes the listbox role", async () => {
-		const { getByLabelText } = await render(Dropdown, single_select_props);
+	test("input exposes the combobox role", async () => {
+		const { getByRole } = await render(Dropdown, single_select_props);
 
-		const input = getByLabelText("Dropdown") as HTMLInputElement;
-		expect(input).toHaveAttribute("role", "listbox");
+		const input = getByRole("combobox", { name: "Dropdown" });
+		expect(input).toHaveAttribute("aria-autocomplete", "list");
 	});
 
 	test("aria-controls points at the options listbox", async () => {
-		const { getByLabelText } = await render(Dropdown, {
+		const { getByRole } = await render(Dropdown, {
 			...single_select_props,
 			value: null
 		});
 
-		const input = getByLabelText("Dropdown") as HTMLInputElement;
+		const input = getByRole("combobox", { name: "Dropdown" });
 		const controls = input.getAttribute("aria-controls");
-		expect(controls).toBeTruthy();
+		expect(controls).not.toBeNull();
 
 		await input.focus();
 
 		const listbox = document.getElementById(controls as string);
-		expect(listbox).toBeTruthy();
+		expect(listbox).toBeInTheDocument();
 		expect(listbox).toHaveAttribute("role", "listbox");
+	});
+
+	test("aria-expanded reflects whether the options listbox is open", async () => {
+		const { getByRole } = await render(Dropdown, single_select_props);
+
+		const input = getByRole("combobox", { name: "Dropdown" });
+		expect(input).toHaveAttribute("aria-expanded", "false");
+
+		await input.focus();
+		expect(input).toHaveAttribute("aria-expanded", "true");
+
+		await input.blur();
+		expect(input).toHaveAttribute("aria-expanded", "false");
+	});
+
+	test("arrow navigation exposes the active option to assistive technology", async () => {
+		const { getByRole } = await render(Dropdown, {
+			...single_select_props,
+			value: null
+		});
+
+		const input = getByRole("combobox", { name: "Dropdown" });
+		await input.focus();
+		expect(input).not.toHaveAttribute("aria-activedescendant");
+
+		await event.keyboard("{ArrowDown}");
+
+		const active_option = getByRole("option", { name: "apple" });
+		expect(input).toHaveAttribute("aria-activedescendant", active_option.id);
+	});
+
+	test("filtering exposes the first matching option as active", async () => {
+		const { getByRole } = await render(Dropdown, {
+			...single_select_props,
+			value: null
+		});
+
+		const input = getByRole("combobox", { name: "Dropdown" });
+		await input.focus();
+		await event.keyboard("ban");
+
+		const active_option = getByRole("option", { name: "banana" });
+		expect(input).toHaveAttribute("aria-activedescendant", active_option.id);
+	});
+});
+
+describe("Multiselect: Accessibility", () => {
+	afterEach(() => cleanup());
+
+	test("input exposes a labelled combobox controlling the options listbox", async () => {
+		const { getByRole } = await render(Dropdown, multiselect_props);
+
+		const input = getByRole("combobox", { name: "Multiselect" });
+		const controls = input.getAttribute("aria-controls");
+		expect(controls).not.toBeNull();
+		expect(input).toHaveAttribute("aria-autocomplete", "list");
+		expect(input).toHaveAttribute("aria-expanded", "false");
+
+		await input.focus();
+
+		expect(input).toHaveAttribute("aria-expanded", "true");
+		expect(document.getElementById(controls as string)).toHaveAttribute(
+			"role",
+			"listbox"
+		);
+		expect(document.getElementById(controls as string)).toHaveAttribute(
+			"aria-multiselectable",
+			"true"
+		);
+	});
+
+	test("active option is exposed while navigating choices", async () => {
+		const { getByRole } = await render(Dropdown, multiselect_props);
+
+		const input = getByRole("combobox", { name: "Multiselect" });
+		await input.focus();
+
+		const first_option = getByRole("option", { name: "apple" });
+		expect(input).toHaveAttribute("aria-activedescendant", first_option.id);
+
+		await event.keyboard("{ArrowDown}");
+
+		const second_option = getByRole("option", { name: "banana" });
+		expect(input).toHaveAttribute("aria-activedescendant", second_option.id);
 	});
 });
 
